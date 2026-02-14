@@ -1,0 +1,119 @@
+let potatoes = 0;
+let perClick = 1;
+let perSecond = 0;
+let souls = 0;
+
+let clickCost = 10;
+let autoCost = 50;
+
+let bossHP = 0;
+let bossMax = 0;
+
+function format(n) {
+    if (n >= 1e6) return (n/1e6).toFixed(1) + "M";
+    if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
+    return Math.floor(n);
+}
+
+function clickPotato() {
+    let gain = perClick * (1 + souls * 0.1);
+    potatoes += gain;
+
+    if (bossHP > 0) {
+        bossHP -= gain;
+        if (bossHP <= 0) {
+            potatoes += bossMax * 2;
+            showToast("👑 Boss Defeated!");
+            bossHP = 0;
+        }
+    }
+
+    updateUI();
+}
+
+function buyClick() {
+    if (potatoes >= clickCost) {
+        potatoes -= clickCost;
+        perClick++;
+        clickCost = Math.floor(clickCost * 1.8);
+        updateUI();
+    }
+}
+
+function buyAuto() {
+    if (potatoes >= autoCost) {
+        potatoes -= autoCost;
+        perSecond++;
+        autoCost = Math.floor(autoCost * 1.7);
+        updateUI();
+    }
+}
+
+function spawnBoss() {
+    if (bossHP > 0) return;
+    bossMax = 1000 + potatoes * 0.3;
+    bossHP = bossMax;
+    showToast("💀 Boss Appears!");
+}
+
+function prestige() {
+    if (potatoes >= 10000) {
+        souls += Math.floor(potatoes / 10000);
+        potatoes = 0;
+        perClick = 1;
+        perSecond = 0;
+        clickCost = 10;
+        autoCost = 50;
+        showToast("✨ Ascended!");
+        updateUI();
+    }
+}
+
+function gameLoop() {
+    potatoes += perSecond * (1 + souls * 0.1);
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById("potatoes").innerText = format(potatoes);
+    document.getElementById("perClick").innerText = format(perClick);
+    document.getElementById("perSecond").innerText = format(perSecond);
+    document.getElementById("souls").innerText = souls;
+
+    document.getElementById("clickCost").innerText = format(clickCost);
+    document.getElementById("autoCost").innerText = format(autoCost);
+
+    if (bossHP > 0) {
+        document.getElementById("bossHP").style.width =
+            (bossHP / bossMax * 100) + "%";
+    } else {
+        document.getElementById("bossHP").style.width = "0%";
+    }
+
+    saveGame();
+}
+
+function showToast(text) {
+    let toast = document.getElementById("toast");
+    toast.innerText = text;
+    toast.style.display = "block";
+    setTimeout(() => toast.style.display = "none", 2000);
+}
+
+function saveGame() {
+    localStorage.setItem("spudtacularSave", JSON.stringify({
+        potatoes, perClick, perSecond,
+        souls, clickCost, autoCost
+    }));
+}
+
+function loadGame() {
+    let save = JSON.parse(localStorage.getItem("spudtacularSave"));
+    if (save) {
+        Object.assign(window, save);
+    }
+}
+
+setInterval(gameLoop, 1000);
+loadGame();
+updateUI();

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Spudtacular: Potato Dominion</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game">
+
+    <h1>🥔 Spudtacular</h1>
+
+    <div class="stats">
+        <div>Potatoes: <span id="potatoes">0</span></div>
+        <div>Per Click: <span id="perClick">1</span></div>
+        <div>Per Second: <span id="perSecond">0</span></div>
+        <div>Souls 👻: <span id="souls">0</span></div>
+    </div>
+
+    <div id="potato" onclick="clickPotato()">🥔</div>
+
+    <div class="panels">
+
+        <div class="panel">
+            <h3>Shop</h3>
+            <button onclick="buyClick()">+1 Click (<span id="clickCost">10</span>)</button>
+            <button onclick="buyAuto()">+1/sec (<span id="autoCost">50</span>)</button>
+        </div>
+
+        <div class="panel">
+            <h3>Boss</h3>
+            <button onclick="spawnBoss()">Summon Boss</button>
+            <div class="bossBar">
+                <div id="bossHP"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Prestige</h3>
+            <button onclick="prestige()">Ascend (10K required)</button>
+        </div>
+
+    </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
